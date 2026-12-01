@@ -195,6 +195,7 @@
                     "slack"
                     "steam"
                     "azookey"
+                    "aquaskk"
                     "copilot-cli"
                     "forklift"
                     "codex"
@@ -227,6 +228,7 @@
                       ];
                     in
                     {
+                      imports = [ ./skk ];
                       home.stateVersion = "23.11";
                       # force = true はファイル/symlinkしか上書きできないため、
                       # nushellが生成した実ディレクトリはリンク作成前に消す
@@ -252,9 +254,20 @@
                         source = config.lib.file.mkOutOfStoreSymlink "${workdir}/codex-config/AGENTS.md";
                         force = true;
                       };
-                      home.activation.installCodexPlugins = lib.hm.dag.entryAfter [ "linkGeneration" ] ''
-                        run /opt/homebrew/bin/codex plugin marketplace add michael-denyer/pstack-claude
-                        run /opt/homebrew/bin/codex plugin add pstack@pstack-claude
+                      home.activation.installAgentPackages = lib.hm.dag.entryAfter [ "linkGeneration" ] ''
+                        run ${pkgs.nushell}/bin/nu --no-config-file -c '
+                          $env.PATH = ($env.PATH | prepend [
+                            "/opt/homebrew/bin"
+                            "${darwinConfig.system.path}/bin"
+                            "/usr/bin"
+                            "/bin"
+                          ])
+                          /opt/homebrew/bin/codex plugin marketplace add michael-denyer/pstack-claude
+                          /opt/homebrew/bin/codex plugin add pstack@pstack-claude
+                          for source in ${builtins.toJSON piPackages} {
+                            /opt/homebrew/bin/pi install $source
+                          }
+                        '
                       '';
                       home.file.".pi/agent/AGENTS.md" = {
                         source = config.lib.file.mkOutOfStoreSymlink "${config.home.homeDirectory}/.codex/AGENTS.md";
@@ -268,11 +281,6 @@
                         source = config.lib.file.mkOutOfStoreSymlink "${workdir}/pi-config/web-search.json";
                         force = true;
                       };
-                      home.activation.installPiPackages = lib.hm.dag.entryAfter [ "linkGeneration" ] (
-                        lib.concatMapStringsSep "\n" (source: ''
-                          run ${pkgs.nushell}/bin/nu --no-config-file -c '$env.PATH = ($env.PATH | prepend ["/opt/homebrew/bin" "${darwinConfig.system.path}/bin" "/usr/bin" "/bin"]); /opt/homebrew/bin/pi install ${source}'
-                        '') piPackages
-                      );
                       home.file.".agents/skills/nvim-review" = {
                         source = config.lib.file.mkOutOfStoreSymlink "${workdir}/codex-config/skills/nvim-review";
                         force = true;

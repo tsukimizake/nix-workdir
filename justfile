@@ -10,7 +10,7 @@ run:
     let hn = (sys host | get hostname | split row '.' | first); sudo env $"HOST=($hn)" darwin-rebuild switch --impure --flake $".#($hn)"
 
 fmt:
-    nixfmt flake.nix
+    nixfmt flake.nix skk/default.nix
 
 git-completions:
     mkdir nushell-config/generated
