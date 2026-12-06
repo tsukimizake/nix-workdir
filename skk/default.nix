@@ -42,11 +42,6 @@ let
 in
 {
   home.file = {
-    ".local/share/skk/SKK-JISYO.L.utf8".source = dictionary;
-    ".local/share/skk/kana-rule-act.conf".source = pkgs.fetchurl {
-      url = "https://raw.githubusercontent.com/mtgto/macSKK/2.23.0/macSKK/kana-rule-act.conf";
-      hash = "sha256-tKM5F3unnOwRr6I8hfKnNik6WM1ceQYDJwooB5OG3J8=";
-    };
     "${supportDirectory}/act-keys.conf".source = ./act-keys.conf;
     "${supportDirectory}/act-j.rule".source = aquaActJRule;
     "${supportDirectory}/DictionarySet.plist".text = lib.generators.toPlist { escape = true; } [
