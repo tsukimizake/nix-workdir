@@ -169,7 +169,7 @@
                     logPath = "${homeDirectory}/Library/Logs/colima.log";
                   in
                   {
-                    command = "${pkgs.colima}/bin/colima start --foreground";
+                    command = "${pkgs.colima}/bin/colima start --foreground --memory 8";
                     path = [
                       pkgs.docker-client
                       "/usr/bin"
