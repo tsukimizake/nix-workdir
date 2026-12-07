@@ -140,6 +140,9 @@
                   pkgs.fantomas
                   pkgs.typst
                   trello2
+                  pkgs.colima
+                  pkgs.docker-client
+                  pkgs.docker-credential-helpers
                   flix.packages.aarch64-darwin.flix_0_73_0
                 ];
                 environment.variables = {
@@ -160,6 +163,28 @@
                     StandardErrorPath = "/Users/tsukimizake/Library/Logs/spacemouse-arbiter.log";
                   };
                 };
+                launchd.user.agents.colima =
+                  let
+                    homeDirectory = config.users.users.${config.system.primaryUser}.home;
+                    logPath = "${homeDirectory}/Library/Logs/colima.log";
+                  in
+                  {
+                    command = "${pkgs.colima}/bin/colima start --foreground";
+                    path = [
+                      pkgs.docker-client
+                      "/usr/bin"
+                      "/bin"
+                      "/usr/sbin"
+                      "/sbin"
+                    ];
+                    serviceConfig = {
+                      Label = "local.colima";
+                      RunAtLoad = true;
+                      WorkingDirectory = homeDirectory;
+                      StandardOutPath = logPath;
+                      StandardErrorPath = logPath;
+                    };
+                  };
                 homebrew = {
                   enable = true;
                   user = "tsukimizake";
@@ -189,7 +214,6 @@
                     "amethyst"
                     "discord"
                     "figma"
-                    "docker-desktop"
                     "neovide-app"
                     "prusaslicer"
                     "slack"
