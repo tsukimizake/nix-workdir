@@ -223,6 +223,7 @@
                     "copilot-cli"
                     "forklift"
                     "codex"
+                    "antigravity"
                   ];
                 };
               }
