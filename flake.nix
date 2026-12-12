@@ -314,6 +314,10 @@
                         source = config.lib.file.mkOutOfStoreSymlink "${workdir}/codex-config/skills/nvim-review";
                         force = true;
                       };
+                      home.file.".gemini/config/skills/nvim-review" = {
+                        source = config.lib.file.mkOutOfStoreSymlink "${workdir}/codex-config/skills/nvim-review";
+                        force = true;
+                      };
                       home.file.".config/spacemouse-arbiter/apps.txt" = {
                         source = config.lib.file.mkOutOfStoreSymlink "/Users/tsukimizake/.local/spacemouse-arbiter/apps.txt";
                         force = true;
