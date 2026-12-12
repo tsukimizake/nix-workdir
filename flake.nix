@@ -298,6 +298,10 @@
                         source = config.lib.file.mkOutOfStoreSymlink "${config.home.homeDirectory}/.codex/AGENTS.md";
                         force = true;
                       };
+                      home.file.".gemini/AGENTS.md" = {
+                        source = config.lib.file.mkOutOfStoreSymlink "${config.home.homeDirectory}/.codex/AGENTS.md";
+                        force = true;
+                      };
                       home.file.".pi/agent/mcp-adapter.json" = {
                         source = config.lib.file.mkOutOfStoreSymlink "${workdir}/pi-config/mcp-adapter.json";
                         force = true;
