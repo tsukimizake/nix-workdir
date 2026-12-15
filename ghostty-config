@@ -11,3 +11,5 @@ keybind = cmd+t=unbind
 
 # Disable Command+B (split)
 keybind = cmd+b=unbind
+
+confirm-close-surface = false
