@@ -1,0 +1,12 @@
+{
+  "name": "nvim-opener",
+  "displayName": "Neovim Opener",
+  "version": "1.0.0",
+  "description": "Render clickable code links inline and in the side pane to jump straight to files and line numbers in Neovim.",
+  "logo": "assets/logo.svg",
+  "suggestedPrompts": [
+    "Show clickable Neovim links for the files I modified recently",
+    "Open the Neovim Links side pane",
+    "Explain this file and include clickable Neovim jump links"
+  ]
+}

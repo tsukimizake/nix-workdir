@@ -58,8 +58,21 @@
                       src = trello-cli-2;
                       cargoLock.lockFile = "${trello-cli-2}/Cargo.lock";
                     };
+                nvimOpenerRust = pkgs.rust-bin.fromRustupToolchainFile ./nvim-opener/rust-toolchain.toml;
+                nvimOpener =
+                  (pkgs.makeRustPlatform {
+                    cargo = nvimOpenerRust;
+                    rustc = nvimOpenerRust;
+                  }).buildRustPackage
+                    {
+                      pname = "nvim-opener-mcp";
+                      version = "1.0.0";
+                      src = ./nvim-opener;
+                      cargoLock.lockFile = ./nvim-opener/Cargo.lock;
+                    };
               in
               {
+                home-manager.extraSpecialArgs = { inherit nvimOpener; };
                 nixpkgs.overlays = [ rust-overlay.overlays.default ];
                 system = {
                   stateVersion = 5;
@@ -140,6 +153,7 @@
                   pkgs.fantomas
                   pkgs.typst
                   trello2
+                  nvimOpener
                   pkgs.colima
                   pkgs.docker-client
                   pkgs.docker-credential-helpers
@@ -239,10 +253,46 @@
                       config,
                       lib,
                       darwinConfig,
+                      nvimOpener,
                       ...
                     }:
                     let
                       workdir = "/Users/tsukimizake/workdir";
+                      nvimOpenerMcpConfig = pkgs.writeText "mcp_config.json" (
+                        builtins.toJSON {
+                          mcpServers.nvim_opener = {
+                            command = "${nvimOpener}/bin/nvim-opener-mcp";
+                            args = [
+                              "--plugin-root"
+                              "\${PLUGIN_ROOT}"
+                              "--data-dir"
+                              "\${PLUGIN_DATA}"
+                            ];
+                          };
+                        }
+                      );
+                      nvimOpenerPlugin = pkgs.linkFarm "nvim-opener-plugin" [
+                        {
+                          name = "plugin.json";
+                          path = ./nvim-opener/plugin.json;
+                        }
+                        {
+                          name = "mcp_config.json";
+                          path = nvimOpenerMcpConfig;
+                        }
+                        {
+                          name = "rules/AGENTS.md";
+                          path = ./nvim-opener/rules/AGENTS.md;
+                        }
+                        {
+                          name = "assets/app.html";
+                          path = ./nvim-opener/assets/app.html;
+                        }
+                        {
+                          name = "assets/logo.svg";
+                          path = ./nvim-opener/assets/logo.svg;
+                        }
+                      ];
                       piPackages = [
                         "npm:pi-figma-mcp"
                         "npm:pi-review"
@@ -261,6 +311,12 @@
                         nushellDir="$HOME/Library/Application Support/nushell"
                         if [ -e "$nushellDir" ] && [ ! -L "$nushellDir" ]; then
                           run rm -rf "$nushellDir"
+                        fi
+                      '';
+                      home.activation.removeNvimOpenerPluginDir = lib.hm.dag.entryBefore [ "checkLinkTargets" ] ''
+                        pluginDir="$HOME/.gemini/config/plugins/nvim-opener"
+                        if [ -e "$pluginDir" ] && [ ! -L "$pluginDir" ]; then
+                          run rm -rf "$pluginDir"
                         fi
                       '';
                       home.packages = [
@@ -316,6 +372,10 @@
                       };
                       home.file.".gemini/config/skills/nvim-review" = {
                         source = config.lib.file.mkOutOfStoreSymlink "${workdir}/codex-config/skills/nvim-review";
+                        force = true;
+                      };
+                      home.file.".gemini/config/plugins/nvim-opener" = {
+                        source = nvimOpenerPlugin;
                         force = true;
                       };
                       home.file.".config/spacemouse-arbiter/apps.txt" = {
