@@ -44,7 +44,12 @@
 
           modules = [
             (
-              { config, pkgs, ... }:
+              {
+                config,
+                lib,
+                pkgs,
+                ...
+              }:
               let
                 rust = pkgs.rust-bin.fromRustupToolchainFile "${trello-cli-2}/rust-toolchain.toml";
                 trello2 =
@@ -74,6 +79,7 @@
               {
                 home-manager.extraSpecialArgs = { inherit nvimOpener; };
                 nixpkgs.overlays = [ rust-overlay.overlays.default ];
+                nixpkgs.config.allowUnfreePredicate = pkg: lib.getName pkg == "chatgpt";
                 system = {
                   stateVersion = 5;
                   primaryUser = "tsukimizake";
@@ -157,6 +163,7 @@
                   pkgs.colima
                   pkgs.docker-client
                   pkgs.docker-credential-helpers
+                  pkgs.chatgpt
                   flix.packages.aarch64-darwin.flix_0_73_0
                 ];
                 environment.variables = {
