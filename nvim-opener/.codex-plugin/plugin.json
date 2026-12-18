@@ -1,0 +1,24 @@
+{
+  "name": "nvim-opener",
+  "version": "1.0.0",
+  "description": "Render clickable code links and open files at specific lines in Neovim.",
+  "skills": "./skills/",
+  "mcpServers": "./.mcp.json",
+  "interface": {
+    "displayName": "Neovim Opener",
+    "shortDescription": "Open code locations in Neovim",
+    "longDescription": "Render clickable code links, keep recent link groups, and open files at specific lines in Neovim.",
+    "category": "Developer Tools",
+    "capabilities": [
+      "Show clickable code links",
+      "Open local files in Neovim",
+      "Keep recent link groups"
+    ],
+    "defaultPrompt": [
+      "Show clickable Neovim links for the files I modified recently",
+      "Show my recent Neovim link history",
+      "Explain this file and include clickable Neovim jump links"
+    ],
+    "logo": "./assets/logo.svg"
+  }
+}

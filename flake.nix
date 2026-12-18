@@ -44,12 +44,7 @@
 
           modules = [
             (
-              {
-                config,
-                lib,
-                pkgs,
-                ...
-              }:
+              { config, pkgs, ... }:
               let
                 rust = pkgs.rust-bin.fromRustupToolchainFile "${trello-cli-2}/rust-toolchain.toml";
                 trello2 =
@@ -79,7 +74,6 @@
               {
                 home-manager.extraSpecialArgs = { inherit nvimOpener; };
                 nixpkgs.overlays = [ rust-overlay.overlays.default ];
-                nixpkgs.config.allowUnfreePredicate = pkg: lib.getName pkg == "chatgpt";
                 system = {
                   stateVersion = 5;
                   primaryUser = "tsukimizake";
@@ -163,7 +157,6 @@
                   pkgs.colima
                   pkgs.docker-client
                   pkgs.docker-credential-helpers
-                  pkgs.chatgpt
                   flix.packages.aarch64-darwin.flix_0_73_0
                 ];
                 environment.variables = {
@@ -245,6 +238,7 @@
                     "forklift"
                     "codex"
                     "antigravity"
+                    "chatgpt"
                   ];
                 };
               }
@@ -265,6 +259,26 @@
                     }:
                     let
                       workdir = "/Users/tsukimizake/workdir";
+                      nvimOpenerMarketplaceDir = ".local/share/codex-marketplaces/local-workdir";
+                      nvimOpenerMarketplacePath = "${config.home.homeDirectory}/${nvimOpenerMarketplaceDir}";
+                      nvimOpenerUi = pkgs.buildNpmPackage {
+                        pname = "nvim-opener-ui";
+                        version = "1.0.0";
+                        src = ./nvim-opener/ui;
+                        npmDepsHash = "sha256-Yp0RchEgTGesUm3YzeFWWUHKfz8NG0p5pl0d2ZqQDyk=";
+                        nativeBuildInputs = [ pkgs.elmPackages.elm ];
+                        preBuild = pkgs.elmPackages.fetchElmDeps {
+                          elmPackages = import ./nvim-opener/ui/elm-srcs.nix;
+                          elmVersion = "0.19.2";
+                          registryDat = ./nvim-opener/ui/registry.dat;
+                        };
+                        installPhase = ''
+                          runHook preInstall
+                          mkdir -p $out
+                          cp dist/index.html $out/index.html
+                          runHook postInstall
+                        '';
+                      };
                       nvimOpenerMcpConfig = pkgs.writeText "mcp_config.json" (
                         builtins.toJSON {
                           mcpServers.nvim_opener = {
@@ -278,7 +292,26 @@
                           };
                         }
                       );
-                      nvimOpenerPlugin = pkgs.linkFarm "nvim-opener-plugin" [
+                      nvimOpenerCodexAssets = pkgs.linkFarm "nvim-opener-codex-assets" [
+                        {
+                          name = "assets/app.html";
+                          path = "${nvimOpenerUi}/index.html";
+                        }
+                      ];
+                      nvimOpenerCodexMcpConfig = pkgs.writeText ".mcp.json" (
+                        builtins.toJSON {
+                          mcpServers.nvim_opener = {
+                            command = "${nvimOpener}/bin/nvim-opener-mcp";
+                            args = [
+                              "--plugin-root"
+                              "${nvimOpenerCodexAssets}"
+                              "--data-dir"
+                              "${config.home.homeDirectory}/.local/share/nvim-opener/codex"
+                            ];
+                          };
+                        }
+                      );
+                      nvimOpenerGeminiPlugin = pkgs.linkFarm "nvim-opener-gemini-plugin" [
                         {
                           name = "plugin.json";
                           path = ./nvim-opener/plugin.json;
@@ -293,13 +326,47 @@
                         }
                         {
                           name = "assets/app.html";
-                          path = ./nvim-opener/assets/app.html;
+                          path = "${nvimOpenerUi}/index.html";
                         }
                         {
                           name = "assets/logo.svg";
                           path = ./nvim-opener/assets/logo.svg;
                         }
                       ];
+                      nvimOpenerMarketplaceManifest = pkgs.writeText "marketplace.json" (
+                        builtins.toJSON {
+                          name = "local-workdir";
+                          interface.displayName = "Local Workdir Plugins";
+                          plugins = [
+                            {
+                              name = "nvim-opener";
+                              version = "1.0.0";
+                              description = "Render clickable code links and open files at specific lines in Neovim.";
+                              source = {
+                                source = "local";
+                                path = "./plugins/nvim-opener";
+                              };
+                              policy = {
+                                installation = "AVAILABLE";
+                                authentication = "ON_INSTALL";
+                              };
+                              category = "Developer Tools";
+                            }
+                          ];
+                        }
+                      );
+                      nvimOpenerMarketplace = pkgs.runCommand "nvim-opener-marketplace" { } ''
+                        ${pkgs.nushell}/bin/nu --no-config-file -c '
+                          let catalog = ($env.out | path join ".agents/plugins")
+                          let plugin = ($env.out | path join "plugins/nvim-opener")
+                          mkdir $catalog ($plugin | path join ".codex-plugin") ($plugin | path join "skills/nvim-opener") ($plugin | path join "assets")
+                          cp ${nvimOpenerMarketplaceManifest} ($catalog | path join "marketplace.json")
+                          cp ${./nvim-opener/.codex-plugin/plugin.json} ($plugin | path join ".codex-plugin/plugin.json")
+                          cp ${nvimOpenerCodexMcpConfig} ($plugin | path join ".mcp.json")
+                          cp ${./nvim-opener/skills/nvim-opener/SKILL.md} ($plugin | path join "skills/nvim-opener/SKILL.md")
+                          cp ${./nvim-opener/assets/logo.svg} ($plugin | path join "assets/logo.svg")
+                        '
+                      '';
                       piPackages = [
                         "npm:pi-figma-mcp"
                         "npm:pi-review"
@@ -352,6 +419,25 @@
                           ])
                           /opt/homebrew/bin/codex plugin marketplace add michael-denyer/pstack-claude
                           /opt/homebrew/bin/codex plugin add pstack@pstack-claude
+                          let nvim_opener_marketplace_path = ("${nvimOpenerMarketplacePath}" | path expand)
+                          let nvim_opener_marketplace_source = (
+                            /opt/homebrew/bin/codex plugin marketplace list --json
+                            | from json
+                            | get marketplaces
+                            | where name == "local-workdir"
+                            | get marketplaceSource.source
+                            | get 0?
+                          )
+                          if $nvim_opener_marketplace_source != $nvim_opener_marketplace_path {
+                            if $nvim_opener_marketplace_source != null {
+                              if not ($nvim_opener_marketplace_source =~ "^/nix/store/[0-9a-z]+-nvim-opener-marketplace$") {
+                                error make {msg: "local-workdir は別の marketplace に使用されています"}
+                              }
+                              /opt/homebrew/bin/codex plugin marketplace remove local-workdir
+                            }
+                            /opt/homebrew/bin/codex plugin marketplace add $nvim_opener_marketplace_path
+                          }
+                          /opt/homebrew/bin/codex plugin add nvim-opener@local-workdir
                           for source in ${builtins.toJSON piPackages} {
                             /opt/homebrew/bin/pi install $source
                           }
@@ -377,12 +463,16 @@
                         source = config.lib.file.mkOutOfStoreSymlink "${workdir}/codex-config/skills/nvim-review";
                         force = true;
                       };
+                      home.file.${nvimOpenerMarketplaceDir} = {
+                        source = nvimOpenerMarketplace;
+                        force = true;
+                      };
                       home.file.".gemini/config/skills/nvim-review" = {
                         source = config.lib.file.mkOutOfStoreSymlink "${workdir}/codex-config/skills/nvim-review";
                         force = true;
                       };
                       home.file.".gemini/config/plugins/nvim-opener" = {
-                        source = nvimOpenerPlugin;
+                        source = nvimOpenerGeminiPlugin;
                         force = true;
                       };
                       home.file.".config/spacemouse-arbiter/apps.txt" = {

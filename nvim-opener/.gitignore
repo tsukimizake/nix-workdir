@@ -1,2 +1,5 @@
 /target
 /ui/node_modules
+/ui/dist
+/ui/elm-stuff
+/ui/src/elm.js
