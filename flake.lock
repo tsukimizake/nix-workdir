@@ -19,6 +19,22 @@
         "type": "github"
       }
     },
+    "google-rust-style-skill": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1792670957,
+        "narHash": "sha256-SyTVKazW9Cgu0+RfmK28azXsCa4/0OfvNSZnRGiQERs=",
+        "owner": "0xMassi",
+        "repo": "google-rust-style-skill",
+        "rev": "5d5eeca939d723f76317fc1e41276ed3bc1548d9",
+        "type": "github"
+      },
+      "original": {
+        "owner": "0xMassi",
+        "repo": "google-rust-style-skill",
+        "type": "github"
+      }
+    },
     "home-manager": {
       "inputs": {
         "nixpkgs": [
@@ -109,6 +125,7 @@
     "root": {
       "inputs": {
         "flix": "flix",
+        "google-rust-style-skill": "google-rust-style-skill",
         "home-manager": "home-manager",
         "nix-darwin": "nix-darwin",
         "nixpkgs": "nixpkgs_2",

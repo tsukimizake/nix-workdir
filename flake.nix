@@ -24,6 +24,10 @@
       url = "git+https://github.com/tsukimizake/trello-cli-2";
       flake = false;
     };
+    google-rust-style-skill = {
+      url = "github:0xMassi/google-rust-style-skill";
+      flake = false;
+    };
   };
 
   outputs =
@@ -35,6 +39,7 @@
       flix,
       rust-overlay,
       trello-cli-2,
+      google-rust-style-skill,
     }:
     let
       mkDarwinSystem =
@@ -473,6 +478,13 @@
                       };
                       home.file.".gemini/config/plugins/nvim-opener" = {
                         source = nvimOpenerGeminiPlugin;
+                      };
+                      home.file.".agents/skills/google-rust-style" = {
+                        source = "${google-rust-style-skill}/skills/google-rust-style";
+                        force = true;
+                      };
+                      home.file.".gemini/config/skills/google-rust-style" = {
+                        source = "${google-rust-style-skill}/skills/google-rust-style";
                         force = true;
                       };
                       home.file.".config/spacemouse-arbiter/apps.txt" = {
