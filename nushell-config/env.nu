@@ -133,6 +133,7 @@ let mise_path = $nu.cache-dir | path join mise.nu
 if not ($nu.cache-dir | path exists) {
     mkdir $nu.cache-dir
 }
-^mise activate nu | save $mise_path --force
+# no inferはmise activateのupdate待つあいだのtmp hack
+^mise activate nu | str replace "from csv --noheaders --no-infer" "from csv --noheaders" | save $mise_path --force
 
 $env.SHELL = (which nu | get path.0)
